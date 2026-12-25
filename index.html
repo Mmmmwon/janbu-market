@@ -541,13 +541,13 @@ const spawn=l=>{const w={normal:3,haggle:l.tags.includes('네고 불가')?.5:l.t
  let t=Math.random()*Object.values(w).reduce((a,b)=>a+b),type='normal';for(const k in w){t-=w[k];if(t<=0){type=k;break}}
  const used=S.chats.filter(live).map(c=>c.n),back=Object.keys(S.reg).filter(n=>S.reg[n].s>=4&&!used.includes(n)&&TY[S.reg[n].k]&&!PAL.some(p=>p.n===n&&p.b&&p.b!==(S.br||0)));let old=null;const pl=PAL.filter(p=>!used.includes(p.n)&&(!p.b||p.b===(S.br||0))&&(p.k!=='vip'||lvl()>0&&FG[l.it.id].p>=18000));if(!S.first&&S.st.sold>1&&pl.length&&Math.random()<.17){const o=[...pl].sort((a,b)=>!!S.pal?.[a.n]?.done-!!S.pal?.[b.n]?.done),q=Math.random()<.6?o[0]:pick(pl);old=q.n;type=q.k}else if(!S.first&&back.length&&Math.random()<.24){old=pick(back);type=S.reg[old].k}
  const ra=l.price/mkt(l.it,l.cond),T=TY[type],nm=old||pick(T.h.filter(n=>!used.includes(n)).length?T.h.filter(n=>!used.includes(n)):T.h);
- const c={u:uid(),type,n:nm,reg:!!(old&&S.reg[old]),tn:pick(TONES),l:l.u,price:l.price,m:cl(T.m+cbS('m')+buff('m')+(old?9:0)+(1-ra)*(ra>1?130:50)+Math.min(10,S.rep/90)+(l.tags.includes('꼼꼼 포장')&&/collect|picky|vip/.test(type)?6:0),15,85),pt:T.pt,s:'wait',w:.1,log:[],q:QS[type](),i:0,new:true,lie:l.cond<l.it.cond||(l.it.miss&&l.tags.includes('구성품 완비')),today:false,packp:type==='vip',giftp:false};
- c.off=r100(ra>1.07?c.price/ra*rnd(.88,1):c.price*rnd(.72,.88));if(ra>1.07&&!S.first&&!c.q.includes('haggle')&&c.q[0]!=='vip'&&Math.random()<.35+(ra-1.07)*5){c.over=true;c.q.push('haggle')}S.chats.unshift(c);S.first=false;l.chat=(l.chat||0)+1;advance(c);snd('msg');if(!ph)toast(`${c.n}: ${c.log[0][0]}`,0,'chatopen:'+c.u);S.chats=S.chats.filter((k,i)=>live(k)||i<12)};
+ const c={u:uid(),type,n:nm,reg:!!(old&&S.reg[old]),tn:pick(TONES),l:l.u,price:l.price,m:cl(T.m+cbS('m')+buff('m')+(old?9:0)+(1-ra)*(ra>1?130:50)+Math.min(10,S.rep/90)+(l.tags.includes('꼼꼼 포장')&&/collect|picky|vip/.test(type)?6:0),15,85),pt:T.pt,s:'wait',w:.1,log:[],q:QS[type](),i:0,new:true,lie:l.cond<l.it.cond||(l.it.miss&&l.tags.includes('구성품 완비')),today:false,packp:type==='vip',giftp:false};c.p0=c.price;if(type==='vip')c.tn='plain';if(c.reg)c.q=c.q.filter(q=>q!=='first');
+ c.off=r100(ra>1.07?c.price/ra*rnd(.88,1):c.price*rnd(.72,.88));if(ra>1.07&&!S.first&&!c.q.includes('haggle')&&c.q[0]!=='vip'&&Math.random()<.35+(ra-1.07)*5){c.over=true;c.q.push('haggle')}c.q=[...new Set(c.q)].map((q,i)=>[q,(QW[q]??1)*100+i]).sort((a,b)=>a[1]-b[1]).map(q=>q[0]);S.chats.unshift(c);S.first=false;l.chat=(l.chat||0)+1;advance(c);snd('msg');if(!ph)toast(`${c.n}: ${c.log[0][0]}`,0,'chatopen:'+c.u);S.chats=S.chats.filter((k,i)=>live(k)||i<12)};
 /* 손님 대화. 손님마다 성격(유형)과 말투가 있고, 최근에 나온 문장은 피해서 고른다 */
 const L_=a=>{S.rec??=[];const f=a.filter(t=>!S.rec.includes(t)),t=pick(f.length?f:a);S.rec.push(t);if(S.rec.length>60)S.rec.shift();return t};
 const by=(c,o)=>L_([...(o[c.type]||[]),...(o[c.type]&&Math.random()<.7?[]:o._||[])]);
 const TONES=['plain','plain','cute','shout','dots','formal'];
-const tone=(c,t)=>{if(Math.random()<.35)return t;switch(c.tn){case'cute':return t.replace(/요\?$/,'요~?').replace(/요\.$/,'요~')+pick(['',' ㅎㅎ',' :)',' ㅎㅎ']);case'shout':return t.replace(/\.$/,'!').replace(/\?$/,'?!');case'dots':return pick(['저기... ','음... ','혹시... '])+t.replace(/^혹시 /,'');case'formal':return pick(['실례합니다. ','문의드립니다. ',''])+t}return t};
+const tone=(c,t,i=0)=>{if(Math.random()<.35||/부러|속은|곤란|울 텐데|무서워/.test(t)||/^(안녕하세요|와 )/.test(t)&&/dots|formal/.test(c.tn)||i&&c.tn==='formal')return t;switch(c.tn){case'cute':return t.replace(/요\?$/,'요~?').replace(/요\.$/,'요~')+pick(['',' ㅎㅎ',' :)',' ㅎㅎ']);case'shout':return t.replace(/\.$/,'!').replace(/\?$/,'?!');case'dots':return pick(i?['저기... ','음... ','그리고... ']:['저기... '])+t.replace(/^혹시 /,'');case'formal':return pick(['실례합니다. ','문의드립니다. ',''])+t}return t};
 const fname=c=>FG[item(c).it.id].n;
 /* 받침에 따라 조사를 고른다 */
 const josa=(w,a,b)=>{const k=w.charCodeAt(w.length-1)-44032;return w+(k>=0&&k<11172&&k%28?a:b)};
@@ -556,7 +556,7 @@ const QS={
  normal:()=>['avail',...some(1+(Math.random()<.45),['state','photo','ship','origin','auth','lore','smoke','reserve'])],
  haggle:()=>[...(Math.random()<.4?['avail']:[]),...some(+(Math.random()<.5),['state','origin','bundle']),'haggle',...(Math.random()<.25?['bundle']:[])],
  collect:()=>['state',...some(1,['auth','parts','smoke']),'parts',pick(['pack','photo','lore'])].filter((q,i,a)=>a.indexOf(q)===i),
- hurry:()=>[pick(['avail','ship']),'ship',...some(+(Math.random()<.4),['parts','reserve'])].filter((q,i,a)=>a.indexOf(q)===i),
+ hurry:()=>[pick(['avail','ship']),'ship',...some(+(Math.random()<.4),['parts','state'])].filter((q,i,a)=>a.indexOf(q)===i),
  picky:()=>[...some(3,['photo','state','parts','smoke','auth','color']),'pack'],
  vip:()=>['vip',...some(1,['parts','auth','lore']),'pack'],
  newbie:()=>['first',...some(2,['lore','pack','ship','auth','parts'])],
@@ -583,32 +583,32 @@ const ASKS={
  haggle:{_:[c=>`혹시 ${won(c.off)}에는 안 될까요?`,c=>`제 예산이 ${won(c.off)}인데 가능할까요?`,c=>`${won(c.off)}이면 바로 결제할게요.`],haggle:[c=>`${won(c.off)}에 쿨거래 어때요?`,c=>`다른 데선 ${won(c.off)}에 팔던데요. 맞춰 주세요.`,c=>`통장에 딱 ${won(c.off)} 있어요. 진짜예요.`,c=>`${won(c.off)}! 더는 못 드려요. 어때요?`,c=>`학생이라 ${won(c.off)}밖에 없어요. 안 될까요?`]},
  pack:{_:['배송 중에 파손될까 봐 걱정돼요. 포장은 어떻게 하시나요?','포장은 튼튼하게 해 주시나요?','지난번에 다른 데서 샀다가 부러져서 왔어요. 포장 괜찮을까요?'],vip:['먼 길을 가야 합니다. 포장은 어떻게 하십니까?','세관에서 상자를 던질 수도 있습니다. 견딜 수 있습니까?'],picky:['에어캡은 몇 겹 감으시나요?','상자 안에서 흔들리면 안 돼요. 어떻게 포장하시죠?'],collect:['외부 박스가 찌그러지면 의미가 없어요. 어떻게 보내 주시나요?']},
  vip:{_:[c=>`오래 찾던 피규어입니다. 완벽하게 포장해 주신다면 ${won(r100(c.price*1.3))}을 드리겠습니다.`,c=>`제 컬렉션의 마지막 조각입니다. ${won(r100(c.price*1.3))}을 제안합니다. 대신 포장이 완벽해야 합니다.`]}};
-const askLine=c=>{if(c.over&&c.q[c.i]==='haggle')return L_([`시세를 찾아보니 조금 비싼 것 같아요. ${won(c.off)}은 어때요?`,`다 좋은데 가격이 걸려요. ${won(c.off)}이면 살게요.`,`같은 상품이 ${won(c.off)}쯤 하던데, 맞춰 주실 수 있나요?`]);const t=by(c,ASKS[c.q[c.i]]||ASKS.avail);return typeof t==='function'?t(c):tone(c,t)};
+const askLine=c=>{if(c.over&&c.q[c.i]==='haggle')return L_([`시세를 찾아보니 조금 비싼 것 같아요. ${won(c.off)}은 어때요?`,`다 좋은데 가격이 걸려요. ${won(c.off)}이면 살게요.`,`같은 상품이 ${won(c.off)}쯤 하던데, 맞춰 주실 수 있나요?`]);let t;for(let n=0;n<12;n++){t=by(c.reg&&c.type==='newbie'?{type:'_'}:c,ASKS[c.q[c.i]]||ASKS.avail);if(typeof t==='function')t=t(c);else if(n<11&&c.reg&&/처음/.test(t))continue;if(!(c.reg&&/처음/.test(t)))break}return c.qt=/원/.test(t)&&/haggle|vip/.test(c.q[c.i])?t:tone(c,t,c.i)};
 /* 같은 뜻의 답변도 대화마다 다르게 보인다 */
 const V=(c,...a)=>a[(c.u*3+c.i*7)%a.length];
 const off5=c=>r100(c.price*.95);
 /* 답변: [문장, 호감도 변화, 부가효과] */
 const REP={
- avail:c=>[[V(c,'네, 판매 중입니다! 편하게 물어보세요.','네! 아직 새 주인을 기다리고 있어요.','네, 있습니다. 궁금한 점 있으세요?'),10],[V(c,'네, 있어요.','네.'),c.type==='hurry'?10:c.type==='chatty'?-3:1],[V(c,'글에 써 있는데요?','안 팔렸으니까 올라와 있겠죠?'),-20]],
+ avail:c=>[[V(c,'아직 판매 중이에요! 편하게 물어보세요.','아직 새 주인을 기다리고 있어요.','아직 있습니다. 궁금한 점 있으세요?'),10],[V(c,'아직 있어요.','판매 중이에요.'),c.type==='hurry'?10:c.type==='chatty'?-3:1],[V(c,'글에 써 있는데요?','안 팔렸으니까 올라와 있겠죠?'),-20]],
  state:c=>{const a=item(c).it.cond,h=[V(c,'미개봉 그대로예요. 스티커도 안 뜯었습니다.','한 번도 안 열었어요. 봉인도 그대로입니다.'),V(c,'개봉해서 전시만 했고, 눈에 띄는 흠은 없어요.','한 번 열어 봤지만 상태는 깨끗해요.'),V(c,'사용감이 있어요. 작은 긁힘이 두 군데 보입니다.','솔직히 말씀드리면 받침대에 긁힌 자국이 있어요.')],o=[[h[a],/collect|picky/.test(c.type)?12:8]];if(a>0)o.push([V(c,'새것이나 다름없는 최상급이에요!','흠 하나 없이 완벽해요!'),14,()=>{c.lie=true}]);else o.push([V(c,'글쎄요, 아마 새것일 거예요.','저도 자세히는 안 봤어요.'),-7]);o.push([V(c,'사진 보고 판단해 주세요.','보이는 그대로예요.'),/collect|picky/.test(c.type)?-14:-5]);return o},
  parts:c=>{const m=item(c).it.miss;return[[V(c,'네, 전부 들어 있습니다.','하나도 빠짐없이 다 있어요.'),10,()=>{if(m)c.lie=true}],[V(c,'부품 하나가 빠져 있어요. 가격에 반영했습니다.','작은 부품 하나가 없어요. 미리 말씀드려요.'),m?6:-10],[V(c,'아마 있을 거예요.','안 세어 봐서 잘 모르겠어요.'),-11]]},
- photo:c=>[[V(c,'모서리와 뒷면까지 밝게 찍어 드릴게요.','지금 바로 여러 각도로 찍어 보낼게요.'),13,()=>{S.clock+=15}],[V(c,'한 장만 더 올려 드릴게요.','정면 사진 하나 더 드릴게요.'),3],[V(c,'올린 사진이 전부예요.','사진 찍기 귀찮은데요.'),c.type==='picky'?-18:-10]],
+ photo:c=>[[V(c,'말씀하신 부분까지 밝게 찍어 드릴게요.','지금 바로 여러 각도로 찍어 보낼게요.'),13,()=>{S.clock+=15}],[V(c,'한 장만 더 올려 드릴게요.','사진 하나 더 드릴게요.'),3],[V(c,'올린 사진이 전부예요.','사진 찍기 귀찮은데요.'),c.type==='picky'?-18:-10]],
  ship:c=>[[V(c,'오늘 안에 바로 보내 드릴게요!','지금 포장 시작해서 오늘 보낼게요!'),16,()=>{c.today=true}],[V(c,'내일 발송해 드릴게요.','내일 오전에 꼼꼼히 싸서 보낼게요.'),c.type==='hurry'?-15:3],[V(c,'며칠 걸릴 수도 있어요.','시간 날 때 보낼게요.'),c.type==='hurry'?-28:-10]],
  origin:c=>[[V(c,'뽑기방에서 직접 뽑았어요. 손맛이 있더라고요.','캡슐 뽑기에서 나온 아이예요.'),c.type==='chatty'?14:8],[V(c,'영업 비밀이에요.','그건 비밀입니다. 후후.'),c.type==='chatty'?8:-2],[V(c,'그건 왜 물어보세요?','사실 것도 아니면서요?'),-14]],
  auth:c=>[[V(c,'정품 스티커를 찍어서 보내 드릴게요.','제조사 각인까지 사진으로 보여 드릴게요.'),12,()=>{S.clock+=10}],[V(c,'네, 정품입니다.','걱정 마세요, 정품이에요.'),4],[V(c,'의심되면 사지 마세요.','저를 못 믿으세요?'),-24]],
- smoke:c=>[[V(c,'햇빛 안 드는 진열장에만 두었어요. 담배도 안 피웁니다.','먼지 안 들게 장 안에 보관했어요. 냄새도 없습니다.'),10],[V(c,'키우는 고양이는 없고 고양이 쿠션만 있어요.','고양이 모양 의자가 지키고 있었어요.'),c.type==='chatty'?15:c.type==='picky'?-4:5],[V(c,'그런 것까지 말해야 하나요?','너무 예민하신 거 아니에요?'),-16]],
+ smoke:c=>[[/고양이 키우/.test(c.qt||'')?'고양이는 안 키워요. 진열장에만 둬서 털도 없고 깨끗해요.':V(c,'햇빛 안 드는 진열장에만 두었어요. 담배도 안 피웁니다.','먼지와 습기 안 들게 장 안에 보관했어요. 냄새도 없습니다.'),10],[V(c,'키우는 고양이는 없고 고양이 쿠션만 있어요.','고양이 모양 의자가 지키고 있었어요.'),c.type==='chatty'?15:c.type==='picky'?-4:5],[V(c,'그런 것까지 말해야 하나요?','너무 예민하신 거 아니에요?'),-16]],
  color:c=>[[V(c,'실물이 조금 더 화사해요. 자연광 사진도 보내 드릴게요.','거의 같아요. 창가에서 찍은 사진을 하나 드릴게요.'),12,()=>{S.clock+=10}],[V(c,'비슷한 편이에요.','크게 다르지 않아요.'),1],[V(c,'화면마다 다르죠, 뭐.','제 눈엔 같아 보여요.'),-9]],
- lore:c=>[[V(c,`맞아요, ${josa(fname(c),'은','는')} 볼수록 매력 있어요. 저도 보내기 아쉬워요.`,'표정이 정말 살아 있어요. 받아 보시면 더 반하실 거예요.','저도 매일 눈 마주치며 인사했어요.'),c.type==='chatty'?16:10],[V(c,'네, 인기 많은 편이에요.','예쁘죠.'),2],[V(c,'그래서 사실 건가요?','저는 파는 사람이라 잘 몰라요.'),-13]],
+ lore:c=>[[/어디에 두면/.test(c.qt||'')?'햇빛이 안 드는 책상 앞자리를 추천해요. 자주 눈이 마주치거든요!':/꿈에/.test(c.qt||'')?'그 정도면 운명 맞네요! 데려가라는 뜻인가 봐요.':/처음/.test(c.qt||'')?'그럼요! 첫 피규어로 정말 좋은 아이예요.':V(c,`${josa(fname(c),'은','는')} 볼수록 매력 있어요. 저도 보내기 아쉬워요.`,'표정이 정말 살아 있어요. 받아 보시면 더 반하실 거예요.','저도 매일 눈 마주치며 인사했어요.'),c.type==='chatty'?16:10],[/어디에 두면/.test(c.qt||'')?'편하신 데 두시면 돼요.':/처음/.test(c.qt||'')?'네, 괜찮을 거예요.':V(c,'네, 인기 많은 편이에요.','예쁘죠.'),2],[V(c,'그래서 사실 건가요?','저는 파는 사람이라 잘 몰라요.'),-13]],
  bundle:c=>[[V(c,'다음에 오시면 단골 대접 해 드릴게요!','단골이 되시면 꼭 챙겨 드릴게요.'),7],[`이번 건을 ${won(off5(c))}으로 맞춰 드릴게요.`,13,()=>{c.price=off5(c)}],[V(c,'하나씩 따로 계산할게요.','묶음 할인은 없어요.'),-6]],
  reserve:c=>[[V(c,'네, 맡아 둘게요. 편할 때 결제하세요.','괜찮아요. 이름 적어 두겠습니다.'),12],[V(c,'먼저 결제하시는 분께 드리고 있어요.','예약은 어렵지만 지금 결제하시면 바로 준비할게요.'),-3],[V(c,'돈 생기면 다시 오세요.','그럼 다른 분께 팔게요.'),-20]],
  swap:c=>[[V(c,'마음은 고맙지만 판매만 하고 있어요.','탐나지만 교환은 안 하고 있어요. 죄송해요.'),4],[`교환 대신 ${won(off5(c))}에 드릴게요.`,12,()=>{c.price=off5(c)}],[V(c,'그런 건 안 받아요.','장난하지 마세요.'),-16]],
  first:c=>[[V(c,'어렵지 않아요! 결제하시면 제가 포장해서 보내 드리고, 받으신 뒤 확인만 누르시면 돼요.','천천히 하셔도 돼요. 결제, 포장, 배송 순서이고 단계마다 알려 드릴게요.'),16],[V(c,'구매하기를 누르시면 됩니다.','앱에 나오는 대로 하시면 돼요.'),1],[V(c,'검색해 보시면 나와요.','그것도 모르고 오셨어요?'),-20]],
  giftq:c=>[[V(c,'리본까지 달아서 선물처럼 보내 드릴게요!','받는 순간 웃음이 나게 리본 포장해 드릴게요!'),16,()=>{c.giftp=true}],[V(c,'리본은 어렵지만 튼튼하고 깔끔하게 보낼게요.','선물 포장은 없지만 깨끗한 상자에 담아 드릴게요.'),2],[V(c,'포장은 직접 하세요.','선물 가게가 아니라서요.'),-16]],
  rec:c=>[[V(c,'받는 분이 귀여운 걸 좋아하시면 분명 기뻐하실 거예요.','요즘 가장 많이 찾으시는 아이 중 하나예요.'),10],[V(c,'취향에 따라 달라요.','글쎄요, 저도 잘 모르겠네요.'),-3],[V(c,'그건 본인이 아셔야죠.','받는 분께 물어보세요.'),-13]],
- haggle:c=>{const mid=r100((c.off+c.price)/2);const again=()=>{if(c.type==='haggle'&&Math.random()<.5&&!c.q.includes('haggle2')){c.off2=r100(c.price*.94);c.q.splice(c.i+1,0,'haggle2')}};return[[V(c,`좋아요, ${won(c.off)}에 드릴게요.`,`${won(c.off)}, 시원하게 가시죠!`),16,()=>{c.price=c.off}],[V(c,`중간으로 ${won(mid)}은 어떠세요?`,`서로 양보해서 ${won(mid)}으로 하시죠.`),0,()=>{if(Math.random()<.45+(c.m-45)/60){c.price=mid;c.mid=true;c.m+=2;return L_(['음... 좋아요, 그 정도면 괜찮네요.','오케이, 딱 중간이네요. 좋아요.','하하, 흥정 잘하시네요. 그렇게 해요.'])}c.m-=9;return L_(['그것도 저한텐 조금 비싸네요...','음, 생각보다 덜 깎아 주시네요.','아, 조금만 더 안 되나요... 알겠어요.'])}],[V(c,'죄송하지만 가격 조정은 어렵습니다.','이미 시세에 맞춘 가격이라 더는 어려워요.'),c.over?-15:c.type==='haggle'?-10:-6,again],[V(c,'깎을 거면 다른 데서 사세요.','그 돈으로는 상자밖에 못 드려요.'),-32]]},
+ haggle:c=>{const mid=r100((c.off+c.price)/2);const again=()=>{if(c.type==='haggle'&&Math.random()<.5&&!c.q.includes('haggle2')){c.off2=r100(c.price*.94);c.q.splice(c.i+1,0,'haggle2')}};return[[V(c,`좋아요, ${won(c.off)}에 드릴게요.`,`${won(c.off)}, 시원하게 가시죠!`),16,()=>{c.price=c.off}],[V(c,`중간으로 ${won(mid)}은 어떠세요?`,`서로 양보해서 ${won(mid)}으로 하시죠.`),0,()=>{if(Math.random()<.45+(c.m-45)/60){c.price=mid;c.mid=true;c.m+=2;c.hg='ok';c.d=8;return L_(['음... 좋아요, 그 정도면 괜찮네요.','오케이, 딱 중간이네요. 좋아요.','하하, 흥정 잘하시네요. 그렇게 해요.'])}c.price=mid;c.mid=true;c.m-=7;c.hg='low';c.d=-3;if(c.type==='haggle'&&Math.random()<.5&&mid-c.off>=200){c.off2=r100((c.off+mid)/2);if(c.off2<mid&&!c.q.includes('haggle2')){c.q.splice(c.i+1,0,'haggle2');return L_(['음, 생각보다 덜 깎아 주시네요.','중간이요? 조금만 더요!'])}}return L_(['음, 생각보다 덜 깎아 주시네요. 고민되네요...','아, 조금만 더 안 되나요... 잠깐 생각해 볼게요.','그것도 저한텐 조금 비싼데... 음.'])}],[c.over?V(c,'죄송하지만 적힌 가격에만 드리고 있어요.','아끼는 아이라 이 가격은 지키고 싶어요.'):V(c,'죄송하지만 가격 조정은 어렵습니다.','이미 시세에 맞춘 가격이라 더는 어려워요.'),c.over?-15:c.type==='haggle'?-10:-6,again],[V(c,'깎을 거면 다른 데서 사세요.','그 돈으로는 상자밖에 못 드려요.'),-32]]},
  haggle2:c=>[[V(c,`좋아요, ${won(c.off2)}에 마무리해요.`,`끈기에 졌습니다. ${won(c.off2)}!`),16,()=>{c.price=c.off2;c.mid=true}],[V(c,'대신 포장을 두 배로 신경 써 드릴게요.','가격은 그대로지만 정성껏 싸 드릴게요.'),6,()=>{c.packp=true}],[V(c,'안 됩니다.','정말 끝까지 깎으시네요.'),-14]],
  pack:c=>[[V(c,'에어캡으로 여러 겹 감싸고 빈틈없이 채워 드려요.','던져도 안 깨지게 싸 드릴게요. 물론 안 던지는 게 좋지만요.'),13,()=>{c.packp=true}],[V(c,'평소처럼 잘 싸서 보낼게요.','기본 포장으로 안전하게 보냅니다.'),1],[V(c,'파손은 택배사에 문의하셔야 해요.','깨지면 어쩔 수 없죠.'),-22]],
- vip:c=>[[V(c,'영광입니다. 최고의 상태로 보내 드리겠습니다.','믿고 맡겨 주세요. 완벽하게 준비하겠습니다.'),12,()=>{c.price=r100(c.price*1.3)}],[V(c,'원래 가격만 받을게요. 대신 안전하게 보내 드릴게요.','마음만 받을게요. 적힌 가격이면 충분합니다.'),20],[V(c,'해외 거래는 좀 귀찮은데요.','영어 못해요.'),-30]]};
+ vip:c=>[[V(c,'영광입니다. 최고의 상태로 보내 드리겠습니다.','믿고 맡겨 주세요. 완벽하게 준비하겠습니다.'),12,()=>{c.price=r100(c.price*1.3)}],[V(c,'원래 가격만 받을게요. 대신 안전하게 보내 드릴게요.','마음만 받을게요. 적힌 가격이면 충분합니다.'),20],[V(c,'해외 거래는 좀 귀찮은데요.','조건이 너무 까다로우시네요.'),-30]]};
 const GOOD={_:['친절하시네요!','오, 좋네요.','답변 감사합니다!','믿음이 가요.','역시 후기가 좋은 이유가 있네요.'],hurry:['빨라서 좋아요!','시원시원하시네요!'],haggle:['오, 말이 통하네요.','이래서 제가 여기 옵니다.'],collect:['설명이 정확하네요. 마음에 듭니다.','보관을 제대로 하셨군요.'],picky:['흠, 이 정도면 합격입니다.','의외로 꼼꼼하시네요.'],vip:['훌륭합니다.','전문가시군요.'],newbie:['우와, 감사합니다! 덕분에 안심돼요.','친절하게 알려 주셔서 용기가 나요!'],gift:['다행이에요, 받는 사람이 좋아하겠어요.','벌써 기대되네요!'],chatty:['꺄, 저랑 통하시네요!','사장님 최고! 친구들한테 자랑할래요.','하하하 너무 웃겨요.']};
 const SOSO={_:['네, 알겠습니다.','그렇군요.','음, 네.','참고할게요.'],hurry:['네네.','알겠어요, 다음이요.'],picky:['그렇게 말씀하시니 일단 넘어가죠.','흠.'],chatty:['에이, 조금 심심한 답인데요?','아하, 그렇구나.'],newbie:['네! 메모해 둘게요.'],vip:['알겠습니다.']};
 const BAD={_:['아... 네.','음, 조금 아쉽네요.','그건 좀...','말씀이 차가우시네요.'],hurry:['시간 없는데...','아, 망했다.'],haggle:['너무하시네요.','장사 참 빡빡하게 하시네.'],collect:['그런 답변은 곤란합니다.','수집가의 마음을 모르시네요.'],picky:['기록해 두겠습니다.','역시 그럴 줄 알았어요.'],vip:['실망스럽습니다.'],newbie:['앗, 제가 잘못 물어봤나요...','죄송해요...'],gift:['선물인데 조금 그렇네요.'],chatty:['힝, 상처받았어요.','어머, 까칠하셔라.']};
@@ -619,12 +619,67 @@ const SOLDL=['앗, 벌써 팔렸군요. 다음에 또 올게요!','한발 늦었
 const HI=[c=>`또 왔어요! 지난번 ${josa(FG[S.reg[c.n].f].n,'은','는')} 잘 받았어요.`,c=>`단골 왔습니다. ${josa(FG[S.reg[c.n].f].n,'이','가')} 외로워해서 친구 구하러 왔어요.`,()=>'저 기억하시죠? 포장이 좋아서 또 왔어요.',c=>`벌써 ${S.reg[c.n].n+1}번째네요. 여기만 오게 돼요.`];
 const line=(c,o)=>{const t=by(c,o);return typeof t==='function'?t(c):t};
 const say=(c,t,w='')=>c.log.push([t,w]);
-const advance=c=>{if(!item(c)){c.s='left';return}if(c.i<c.q.length){if(!c.log.length&&c.reg){say(c,L_(HI)(c))}say(c,askLine(c));c.s='ask'}
- else if(c.m+rnd(-6,8)>=50){say(c,line(c,YES));c.s='deal';snd('msg')}
- else{say(c,line(c,NO));say(c,'구매자가 대화를 나갔습니다','sys');c.s='left'}c.pt=TY[c.type].pt};
-const answer=(c,k,au)=>{if(c.s!=='ask')return;const slow=c.pt/TY[c.type].pt<.3,o=REP[c.q[c.i]](c)[k];say(c,o[0],'me');c.m=cl(c.m+o[1],0,100);const r=o[2]?.();
- const t=typeof r==='string'?r:line(c,o[1]>=8?GOOD:o[1]>=-4?SOSO:BAD);
- c.i++;c.s='wait';c.w=.9;c.say=slow&&o[1]>-5&&Math.random()<.6?L_(['답이 늦어서 나갈 뻔했어요. ','한참 기다렸어요. '])+t:t;if(!au)snd('tap');if(c.m<12){c.i=99;c.m=0}au?(save(),soft()):act()};
+/* ───────── 대화 앞뒤 맞추기: 반응은 '무슨 질문에 어떤 답을 했는지'로, 마지막 결정은 '왜'인지까지 말한다 ───────── */
+const RX={
+ avail:[['다행이다! 몇 가지만 여쭤볼게요.','오, 아직 있군요!','휴, 늦지 않았네요.'],['아, 있군요.','네, 확인했어요.'],['아... 그냥 여쭤본 건데요.','말씀이 조금 차가우시네요.']],
+ photo:[['와, 꼼꼼히 찍어 주셔서 잘 보여요!','사진 보니까 마음이 놓이네요.','이렇게까지 찍어 주시다니, 감사해요.'],['네, 잘 봤어요.','한 장이라도 감사해요.'],['사진이 더 없다니 조금 아쉽네요.','직접 못 보니까 여쭤본 건데요...']],
+ ship:[['오늘이요? 정말 빠르시네요!','오늘 바로라니, 최고예요!'],['내일이면 괜찮아요.','네, 내일 발송으로 알고 있을게요.'],['언제 올지 모르는 건 조금 불안하네요.','음, 날짜가 확실하면 좋겠는데요.']],
+ origin:[['직접 뽑으신 거라니 더 믿음이 가요.','와, 손맛 좋으시네요!'],['비밀이라니 더 궁금해지네요.','하하, 알겠어요. 안 물어볼게요.'],['그냥 궁금해서 여쭤본 건데요...','앗, 실례했네요.']],
+ auth:[['사진까지 보여 주시니 안심이에요.','정품 확인했어요. 감사합니다!'],['네, 믿을게요.','정품이라니 다행이에요.'],['확인하고 싶었을 뿐인데요...','그렇게 말씀하시니 더 불안하네요.']],
+ smoke:[['보관을 정말 잘하셨네요!','깨끗하게 두셨군요. 마음에 들어요.'],['고양이요? 하하, 그렇군요.','음, 네. 알겠어요.'],['예민한 게 아니라 중요한 거라서요.','조금 걸리네요.']],
+ color:[['자연광 사진 보니 색이 더 예쁘네요!','실물 색을 알겠어요. 감사해요.'],['비슷하다니 알겠어요.','네, 참고할게요.'],['색이 중요한데 답이 애매하네요.','음... 조금 걱정되네요.']],
+ lore:[['그렇죠? 저만 그렇게 느낀 게 아니었네요!','말씀 들으니 더 갖고 싶어졌어요.','아끼신 게 느껴져요.'],['네, 그렇죠.','역시 그렇군요.'],['아... 조금 섭섭한 답이네요.','얘기 나누고 싶었는데 아쉽네요.']],
+ bundle:[['그럼 단골 한번 돼 볼까요?','다음에도 꼭 올게요!'],['오, 깎아 주시는 거예요? 감사합니다!','와, 생각도 못 했는데 고마워요!'],['묶음 할인은 없군요. 아쉽네요.','네... 하나만 볼게요.']],
+ reserve:[['감사해요! 마음이 놓이네요.','기다려 주신다니 정말 고마워요.'],['그렇군요. 그럼 서둘러야겠네요.','앗, 먼저 결제하는 사람이 임자군요.'],['말씀이 너무하시네요...','아... 조금 상처네요.']],
+ swap:[['그렇죠, 역시 판매만 하시는군요.','아쉽지만 이해해요!'],['교환 대신 할인이라니, 더 좋은데요?','오, 그럼 현금으로 할게요!'],['장난 아니었는데...','힝, 진심이었어요.']],
+ first:[['아하, 그렇게 하는 거군요! 이제 알겠어요.','우와, 자세히 알려 주셔서 용기가 나요!'],['아, 네. 한번 해 볼게요.','버튼을 누르면 되는군요.'],['앗, 몰라서 여쭤본 건데...','죄송해요. 제가 너무 몰랐죠.']],
+ giftq:[['리본까지요? 받는 사람이 정말 좋아하겠어요!','벌써 기대되네요!'],['깔끔하게만 와도 괜찮아요.','리본은 제가 따로 달아 볼게요.'],['선물인데 조금 서운하네요.','아... 포장이 안 되는군요.']],
+ rec:[['그 말 들으니 자신이 생겼어요!','다행이에요. 좋아할 것 같아요!'],['음, 역시 취향을 타는군요.','그렇군요. 조금 고민되네요.'],['몰래 준비하는 거라 못 물어봐요...','도움을 받고 싶었는데 아쉽네요.']],
+ pack:[['그 정도면 안심하고 맡길 수 있겠어요!','믿음직스럽네요.','그렇게까지 해 주시면 걱정 없겠어요.'],['네, 기본만 잘 지켜 주셔도 돼요.','평소처럼이요. 알겠어요.'],['깨져도 괜찮다는 말씀은 아니죠...?','그 말씀 들으니 더 걱정돼요.']],
+ vip:[['훌륭합니다. 기대하겠습니다.','그 말씀, 믿겠습니다.'],['값을 더 받지 않으시다니, 존경스럽습니다.','보기 드문 분이시군요.'],['유감스러운 답변이군요.','실망스럽습니다.']],
+ haggle2:[['와, 감사합니다! 이래서 말을 걸어 봐야 해요.','좋아요! 고집부린 보람이 있네요.'],['포장을 신경 써 주신다면 이해할게요.','가격 대신 포장이라, 그것도 괜찮네요.'],['단호하시네요...','네, 더는 안 되는군요.']]};
+const RXS={0:['미개봉이라니 완벽해요!','봉인까지 그대로라니 더 볼 것도 없네요.'],1:['전시만 하셨으면 깨끗하겠네요. 좋아요.','한 번 열어 본 정도면 괜찮아요.'],2:['솔직하게 말씀해 주셔서 믿음이 가요.','작은 흠은 괜찮아요. 미리 알려 주셔서 고마워요.'],lie:['최상급이라니 기대되네요!','흠이 하나도 없다니 대단해요!'],un:['음... 확실하지 않으신가 봐요.','한번 확인해 주시면 좋았을 텐데요.'],no:['사진만으로는 잘 모르겠는데요...','말로 듣고 싶었는데 아쉽네요.']};
+const react=(c,q,k,d)=>{const a=item(c)?.it.cond;let L;
+ if(q==='state')L=k===0?RXS[a]:k===1?(a>0?RXS.lie:RXS.un):RXS.no;
+ else if(q==='parts')L=[['전부 있다니 다행이에요!','빠진 게 없으면 됐어요. 좋네요.'],d>0?['미리 말씀해 주셔서 고마워요. 그 정도는 괜찮아요.','솔직하시네요. 가격에 반영됐다니 이해했어요.']:['아, 빠진 게 있군요... 아쉽네요.','구성품이 다 있으면 좋았을 텐데요.'],['확인을 안 해 보신 거예요...?','아마라고 하시니 조금 불안하네요.']][k];
+ else if(q==='haggle')L=[['정말요? 감사합니다!','오, 말이 통하네요!','시원시원하셔서 좋아요!'],0,['그렇군요... 조금 아쉽네요.','음, 안 깎아 주시는군요.','역시 어렵군요.'],['말씀이 너무하시네요.','그렇게까지 말씀하실 건 없잖아요.']][k];
+ else if(q==='ship'&&c.type==='hurry'&&k)L=k===1?['내일이요...? 조금 빠듯한데요.','아, 오늘은 안 되는군요...']:['며칠이요? 그럼 너무 늦어요...','저 정말 급한데요...'];
+ else if(q==='avail'&&c.type==='chatty'&&k===1)L=['네! 하하, 말씀이 짧으시네요.','있긴 있군요!'];
+ else if(q==='smoke'&&k===1&&c.type==='chatty')L=['고양이 의자요? 하하, 너무 귀여워요!','역시 저랑 통하시네요!'];
+ else if(q==='smoke'&&k===0&&/고양이 키우/.test(c.qt||''))L=['앗, 피규어 귀였군요! 하하.','고양이가 아니었군요! 그래도 깨끗하다니 좋아요.'];
+ else if(q==='lore'&&k===0&&/어디에 두면|꿈에|처음/.test(c.qt||''))L=['역시 사장님께 여쭤보길 잘했어요!','그 말씀 들으니 벌써 설레요!'];
+ else if(q==='pack'&&c.type==='vip')L=[['완벽합니다. 역시 전문가시군요.','그 정도면 세관도 문제없겠습니다.'],['기본이면 조금 불안합니다만, 알겠습니다.'],['그 답변은 곤란합니다.']][k];
+ else L=RX[q]?.[k];
+ return L?L_(L):line(c,d>=8?GOOD:d>=-4?SOSO:BAD)};
+const TPN={state:'상태',parts:'구성품',photo:'사진',ship:'배송 날짜',origin:'구하신 곳',auth:'정품인지',smoke:'보관',color:'색감',pack:'포장',giftq:'선물 포장'};
+/* 사기로 한 이유 */
+const yesLine=c=>{const p=won(c.price),q=c.lq,vip=c.type==='vip';
+ if(c.rsv===1)return L_([`기다려 주신다고 했는데, 방금 입금됐어요! ${p} 바로 결제할게요.`,`아, 지금 결제할 수 있게 됐어요. 안 맡아 주셔도 돼요! ${p}에 살게요.`]);
+ if(c.rsv===2)return L_([`놓치기 싫으니까 지금 결제할게요. ${p}이죠?`,`그럼 비상금을 꺼낼게요! ${p}에 살게요.`]);
+ if(c.hg==='ok')return L_([`그럼 말씀하신 대로 ${p}에 결제할게요!`,`좋아요, ${p}에 살게요. 깎아 주셔서 감사해요!`,`${p}, 거래하시죠!`]);
+ if(c.hg==='low')return L_([`조금 아쉽지만 마음에 드니까 ${p}에 살게요.`,`고민해 봤는데, ${p}이면 괜찮은 것 같아요. 살게요!`,`에이, 제가 졌어요. ${p}에 할게요.`]);
+ if(c.hg==='no')return L_([`그래도 마음에 들어서요. 원래 가격 ${p}에 살게요.`,`깎는 건 포기할게요. 그냥 ${p}에 주세요!`,`못 깎아도 갖고 싶네요. ${p}에 구매할게요.`]);
+ if(c.d<-4)return q==='ship'?L_([`어쩔 수 없죠. 최대한 빨리만 부탁드려요. ${p}에 살게요.`,`조금 늦어도 이걸로 할게요. ${p} 결제할게요.`]):vip?`아쉬운 점은 있지만 작품은 훌륭합니다. ${p}에 거래하겠습니다.`:L_([`조금 걸리긴 하지만, 피규어가 마음에 들어요. ${p}에 살게요.`,`고민되지만 역시 갖고 싶어요. ${p}에 구매할게요.`]);
+ return vip&&c.d>=-4?L_([`거래합시다. ${p}입니다.`,`좋습니다. ${p}에 거래하겠습니다.`,`${p}, 제 전시실로 보내 주십시오.`]):c.type==='newbie'&&c.reg?L_([`이번에도 믿고 살게요! ${p} 맞죠?`,`이제 익숙해졌어요. ${p}에 살게요!`]):line(c,YES)};
+/* 안 사기로 한 이유. 앞에서 좋다고 해 놓고 이유 없이 떠나지 않는다 */
+const noLine=c=>{const vip=c.type==='vip',up_=c.d>=4,l=item(c),dear=l&&c.price>mkt(l.it,l.cond)*1.07,b=c.bad;
+ if(c.rude&&c.d>=0)return vip?'지금 답변은 좋습니다만, 앞서 하신 말씀이 걸립니다. 이번에는 거래하지 않겠습니다.':L_(['지금 답변은 감사해요. 그런데 아까 하신 말씀이 계속 마음에 걸려서, 이번엔 넘어갈게요.','설명은 고마운데요, 아까 조금 상처받아서요. 다음에 올게요.']);
+ if(c.rude)return vip?'기분 좋게 거래하고 싶었는데, 유감입니다. 이만하겠습니다.':L_(['기분 좋게 사고 싶었는데, 그만할게요.','말씀이 마음에 걸려서 다른 데서 살게요.','이렇게까지 하면서 사고 싶진 않네요.']);
+ if(c.hg==='low')return L_([`${won(c.price)}도 제 예산엔 부담돼서요. 이번엔 넘어갈게요.`,'중간 가격도 조금 어렵네요. 돈 모아서 다시 올게요.']);
+ if(c.hg==='no')return L_(['가격이 안 맞아서 아쉽지만 다음에 올게요.','예산을 넘어서 이번엔 포기할게요.','조금만 깎아 주셨으면 샀을 텐데... 다른 데 볼게요.']);
+ if(dear)return (up_?'설명은 정말 좋았어요. 그런데 ':'')+L_(['시세보다 조금 비싼 게 걸려서 이번엔 넘어갈게요.','가격이 시세보다 높아서 조금 더 둘러볼게요.']);
+ if(b&&TPN[b])return (up_&&c.lq!==b?'답변 감사해요. 그런데 ':'')+L_([`${TPN[b]} 얘기가 자꾸 마음에 걸려서, 이번엔 넘어갈게요.`,`아까 ${TPN[b]} 쪽 답변이 걸려서 조금 더 고민해 볼게요.`]);
+ if(b)return (up_?'지금 답변은 감사해요. 그런데 ':'')+'아까 하신 말씀이 조금 마음에 걸려서, 다음에 올게요.';
+ return up_||c.d>=0?L_(['친절하게 답해 주셔서 감사해요. 조금 더 둘러보고 올게요.','덕분에 잘 알았어요. 하루만 더 고민해 볼게요.']):line(c,NO)};
+/* 질문 순서: 인사와 재고, 상품, 배송과 포장, 할인, 예약 순. 이미 깎았으면 또 깎아 달라고 하지 않는다 */
+const QW={avail:0,first:0,vip:0,giftq:0,ship:2,pack:2,swap:3,bundle:3,haggle:4,haggle2:5,reserve:6};
+const askFix=c=>{while(c.i<c.q.length){const q=c.q[c.i];if(q==='bundle'&&c.price<(c.p0||c.price)||q==='haggle'&&c.price<=c.off+100||q==='haggle2'&&c.price<=c.off2){c.i++;continue}break}};
+const advance=c=>{if(!item(c)){c.s='left';return}askFix(c);if(c.i<c.q.length){if(!c.log.length&&c.reg){say(c,L_(HI)(c))}say(c,askLine(c));c.s='ask'}
+ else if(c.m+rnd(-6,8)>=(c.hg==='ok'?c.bad||c.rude?34:0:c.hg==='low'&&c.d>=-3?40:c.d>=8?46:50)){say(c,yesLine(c));c.s='deal';snd('msg')}
+ else{say(c,noLine(c));say(c,'구매자가 대화를 나갔습니다','sys');c.s='left'}c.pt=TY[c.type].pt};
+const answer=(c,k,au)=>{if(c.s!=='ask')return;const slow=c.pt/TY[c.type].pt<.3,q=c.q[c.i],o=REP[q](c)[k];say(c,o[0],'me');c.lq=q;c.lk=+k;c.d=o[1];if(o[1]<-4&&!/haggle/.test(q))c.bad=q;if(o[1]<=-20)c.rude=1;if(q==='reserve')c.rsv=+k<2?+k+1:0;if(/haggle/.test(q))c.hg=+k===0?'ok':q==='haggle'&&+k===1?c.hg:c.hg==='low'?'low':'no';c.m=cl(c.m+o[1],0,100);const r=o[2]?.();
+ const t=typeof r==='string'?r:react(c,q,+k,o[1]);
+ c.i++;c.s='wait';c.w=.9;c.say=slow&&o[1]>-5&&Math.random()<.6?L_(['답이 늦어서 나갈 뻔했어요. ','한참 기다렸어요. '])+t:t;if(!au)snd('tap');if(c.m<12){c.i=99;c.m=0;c.rude=1;c.hg=''}au?(save(),soft()):act()};
 const deal=(c,au)=>{const l=item(c);if(!l||c.s!=='deal')return;c.s='done';say(c,'거래가 확정되었습니다. 작업대에서 포장해 주세요.','sys');sold(l,c.price,c.n);
  mkOrder({u:uid(),it:l.it,price:c.price,type:c.type,n:c.n,giftp:c.giftp,m:c.m,lie:c.lie,packp:c.packp,today:c.today,due:c.today?S.day:S.day+1,mid:c.mid,fee:feeR()});
  for(const k of S.chats)if(k!==c&&k.l===l.u&&live(k)){say(k,L_(SOLDL));k.s='left'}snd('deal');au?(checkAch(),save(),soft(),view==='pack'&&!pk&&render()):act()};
@@ -1790,7 +1845,7 @@ const loop=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;if(S&&!titled&&!
 const HR={},smallN=()=>{const hard=(m,w,h)=>{const s=mk(w,h),q=s.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(m,0,0,w,h);const D=q.getImageData(0,0,w,h),p=D.data;for(let i=3;i<p.length;i+=4)p[i]=p[i]>120?255:0;q.putImageData(D,0,0);return s};for(const k of Object.keys(SRC))if(/^n\d{3}$/.test(k)){const m=IM[k],i=+k.slice(1),old=[3,16,35,36,45].includes(i);if(!old){HR[k]=m;const z=i>80?.5:1.2;IM[k]=hard(m,Math.round(m.width*z),Math.round(m.height*z))}const f=old?.42:i>80?.215:.5;IM['m_'+k]=hard(m,Math.round(m.width*f),Math.round(m.height*f))}};
 const boot=d=>{cityFig();smallN();setInterval(idleTick,500);setInterval(()=>{if(MU||navigator.userActivation?.hasBeenActive)music()},90);document.addEventListener('visibilitychange',music);const sv=b=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="144" height="144" stroke="#3d2a55" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">${b}</svg>`);U.ipx=sv('<rect x="5" y="6" width="38" height="36" rx="8" fill="#fff6fb"/><path d="M12 32l8-9 6 5 10-14" stroke="#cf3a70" stroke-width="4"/><path d="M29 14h7v7" stroke="#cf3a70" stroke-width="4"/>');U.iauc=sv('<path d="M10 41h22" stroke-width="5"/><g transform="rotate(-40 24 20)"><rect x="13" y="10" width="22" height="14" rx="3" fill="#f2b87a"/><path d="M13 8v18M35 8v18" stroke-width="4"/><rect x="22" y="24" width="5" height="20" rx="2" fill="#d1965c"/></g>');U.ipal=sv('<path d="M9 7h27a4 4 0 0 1 4 4v30H13a4 4 0 0 1-4-4z" fill="#f58fae"/><path d="M9 37a4 4 0 0 1 4-4h27" fill="#fff"/><path d="M24.500 27c-8-5-7-11-3-11 2 0 3 2 3 2s1-2 3-2c4 0 5 6-3 11z" fill="#fff" stroke-width="2.500"/>');U.ime=sv('<path d="M8 20h32v22H8z" fill="#fff6fb"/><path d="M6 20l4-13h28l4 13z" fill="#9fb4ee"/><path d="M24 24l2.300 4.700 5.200.8-3.800 3.700.9 5.200-4.600-2.500-4.600 2.500.9-5.200-3.800-3.700 5.200-.8z" fill="#ffd35c" stroke-width="2"/>');U.imap=sv('<path d="M5 12l12-5 14 5 12-5v29l-12 5-14-5-12 5z" fill="#d8f0c8"/><path d="M17 7v29M31 12v29" stroke-width="2"/><path d="M24 33c-8-9-9-12-9-15a9 9 0 0 1 18 0c0 3-1 6-9 15z" fill="#f58fae"/><circle cx="24" cy="18" r="3.500" fill="#fff"/>');U.ifac=sv('<path d="M5 42V22l11 6v-6l11 6v-6l5 3V8h8v34z" fill="#c9a8e3"/><path d="M11 34h5M21 34h5M31 34h5" stroke="#ffe08a" stroke-width="5"/><path d="M36 5c2-3 5-2 6 0" stroke-width="2.500"/>');U.icap='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -30 60 60" width="180" height="180">${capG(0,0,25,'#f58fae',-18)}</svg>`);$('i-coin').src=pic('icoin');$('i-heart').src=pic('iheart');if(d&&d.S){S={...fresh(),...d.S};titled=false;view=d.view==='pack'?'room':d.view;tab=d.tab;ph=!!d.ph}render();setInterval(coach,160);requestAnimationFrame(loop)};
 const hotm=window.claude?.hot;hotm?.snapshot?.(()=>titled?{}:{S,view,tab,ph});const old=hotm?.ready?null:hotm?.data;ready.then(()=>hotm?.ready?hotm.ready(boot):boot(old));
-if(location.hash==='#test')window.__t={mkt,settle,visit,coachStep,RQ,band,dealer,dopen,F,FG,PAL,SH,palMeet,spawn,review,dayPx,stats:{attract},get AU(){return AU},get LA(){return LA},kus,kuNew,kuTake,kuFree,kuCome,kuNpc,kuTick,kuNight,kuBuy,KU,NPQ,get KQ(){return KQ},get KR(){return KR},cap,whC,kj,kjNew,kjOn,kjOpen,KJ,CB,cbOn,cbS,GRP,XE,xeMake,xeGo,fuseGo,fuseSet,upMul,upNeed,chD,chEv,CHL,chOk,buff,addBf,get FS(){return FS},fsPick,fsStep,fsOn,fsEnd,itU,facR,attract,visit,mkt,dcR,wonR,wonS,openC,facC,facR,mgC,mgR,idle,idleTick,brSwap,trend,bK,cityC,cityFig,facDraw,IM,ctOf,REP,HP,wages,get hc(){return hc},LG,DC,dcAll,feeR,FI,HALL,fame,wkPos,wkL,wkMe,wkNew,wkAdd,stats2:{attract},lgGo,dayLg,get FX(){return FX},get hot(){return hot},MOOD,poolOf,MC,get GR(){return GR},get MU(){return MU},get ph(){return ph},get S(){return S},get pk(){return pk},A,tick,score:()=>score(),sleep};
+if(location.hash==='#test')window.__t={mkt,settle,visit,coachStep,RQ,band,dealer,dopen,F,FG,PAL,SH,palMeet,spawn,review,dayPx,stats:{attract},get AU(){return AU},get LA(){return LA},spawn,advance,answer,REP,kus,kuNew,kuTake,kuFree,kuCome,kuNpc,kuTick,kuNight,kuBuy,KU,NPQ,get KQ(){return KQ},get KR(){return KR},cap,whC,kj,kjNew,kjOn,kjOpen,KJ,CB,cbOn,cbS,GRP,XE,xeMake,xeGo,fuseGo,fuseSet,upMul,upNeed,chD,chEv,CHL,chOk,buff,addBf,get FS(){return FS},fsPick,fsStep,fsOn,fsEnd,itU,facR,attract,visit,mkt,dcR,wonR,wonS,openC,facC,facR,mgC,mgR,idle,idleTick,brSwap,trend,bK,cityC,cityFig,facDraw,IM,ctOf,REP,HP,wages,get hc(){return hc},LG,DC,dcAll,feeR,FI,HALL,fame,wkPos,wkL,wkMe,wkNew,wkAdd,stats2:{attract},lgGo,dayLg,get FX(){return FX},get hot(){return hot},MOOD,poolOf,MC,get GR(){return GR},get MU(){return MU},get ph(){return ph},get S(){return S},get pk(){return pk},A,tick,score:()=>score(),sleep};
 }
 </script>
 </body>
